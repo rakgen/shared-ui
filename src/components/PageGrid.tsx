@@ -7,7 +7,7 @@ import { TextInput } from "./ClearableInputs";
 
 // Every page as an icon with its name (Dec 2026): search on top, starred pages first, then the app's groups, one colour per group.
 // The app supplies the container (a sheet on phones, a floating panel on wide screens) and the groups the person may see.
-export type PageGridItem = { key: string; label: string; icon: ReactNode; color: string };
+export type PageGridItem = { key: string; label: string; icon: ReactNode; color: string; /** opens this address in a new tab instead of calling onSelect */ href?: string };
 export type PageGridGroup = { key: string; label: string; items: PageGridItem[] };
 
 export function PageGrid({ groups, activeKey, favorites, onToggleFavorite, onSelect }: {
@@ -24,7 +24,7 @@ export function PageGrid({ groups, activeKey, favorites, onToggleFavorite, onSel
   const tile = (i: PageGridItem) => {
     const on = i.key === activeKey, star = favorites.includes(i.key);
     return (
-      <UnstyledButton key={i.key} className="sui-pg-tile" onClick={() => (starring ? onToggleFavorite(i.key) : onSelect(i.key))}
+      <UnstyledButton key={i.key} className="sui-pg-tile" {...(i.href && !starring ? { component: "a" as const, href: i.href, target: "_blank", rel: "noopener noreferrer" } : { onClick: () => (starring ? onToggleFavorite(i.key) : onSelect(i.key)) })}
         aria-current={!starring && on ? "page" : undefined} aria-pressed={starring ? star : undefined} style={{ background: on && !starring ? C.bgSubtle : undefined, color: C.textPrimary }}>
         <span className="sui-pg-icon" style={{ background: i.color }}>
           {i.icon}
@@ -46,7 +46,7 @@ export function PageGrid({ groups, activeKey, favorites, onToggleFavorite, onSel
       <div className="sui-pg-tools">
         <TextInput value={q} onChange={(e) => setQ(e.currentTarget.value)} placeholder="Find a page" aria-label="Find a page" leftSection={<IconSearch size={18} />} style={{ flex: 1, minWidth: 0 }}
           styles={{ input: { minHeight: 48, fontSize: 16, borderRadius: 14 } }}
-          onKeyDown={(e) => { if (e.key === "Enter" && found?.length === 1 && !starring) onSelect(found[0].key); }} />
+          onKeyDown={(e) => { if (e.key === "Enter" && found?.length === 1 && !found[0].href && !starring) onSelect(found[0].key); }} />
         <UnstyledButton className="sui-pg-edit" aria-pressed={starring} onClick={() => setStarring((v) => !v)} style={{ color: starring ? C.pillInk : C.textSecondary, background: starring ? C.pillBg : undefined }}>
           {starring ? "Done" : "Edit stars"}
         </UnstyledButton>

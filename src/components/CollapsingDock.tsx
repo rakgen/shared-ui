@@ -31,15 +31,15 @@ export function useScrollCollapse(resetKey: unknown) {
   return [small, setSmall] as const;
 }
 
-export function CollapsingDock({ items, more = [], activeKey, current, action, ariaLabel = "Navigation", zIndex = 99 }: {
-  items: DockItem[]; more?: DockItem[]; activeKey?: string | null; current: { label: string; icon: ReactNode };
+export function CollapsingDock({ items, more = [], activeKey, resetKey = activeKey, current, action, ariaLabel = "Navigation", zIndex = 99 }: {
+  items: DockItem[]; more?: DockItem[]; activeKey?: string | null; /** the bar opens again when this changes (the page); default activeKey */ resetKey?: string | null; current: { label: string; icon: ReactNode };
   action?: { label: string; icon: ReactNode; onClick: () => void } | null; ariaLabel?: string; zIndex?: number;
 }) {
   const C = useTheme();
-  const [small, setSmall] = useScrollCollapse(activeKey);
+  const [small, setSmall] = useScrollCollapse(resetKey);
   const [moreOpen, setMoreOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), chevron = useRef<HTMLButtonElement>(null);
-  useEffect(() => { setMoreOpen(false); }, [activeKey, small]);
+  useEffect(() => { setMoreOpen(false); }, [resetKey, small]);
   useEffect(() => {
     if (!moreOpen) return;
     const away = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setMoreOpen(false); };
@@ -53,9 +53,9 @@ export function CollapsingDock({ items, more = [], activeKey, current, action, a
   const button = (t: DockItem) => {
     const on = t.key === activeKey;
     return (
-      <UnstyledButton key={t.key} className="sui-cdock-item" aria-current={on ? "page" : undefined} aria-label={t.ariaLabel ?? t.label}
+      <UnstyledButton key={t.key} className="sui-cdock-item" aria-current={on ? "page" : undefined} aria-label={t.ariaLabel ?? (t.badge ? `${t.label}, ${t.badge}` : t.label)}
         {...t.buttonProps} onClick={() => { setMoreOpen(false); t.onClick?.(); }} style={{ color: on ? C.pillInk : C.textSecondary }}>
-        {t.icon}
+        {t.badge ? <span className="sui-cdock-badged">{t.icon}<span aria-hidden className="sui-cdock-badge" style={{ background: C.warning, color: C.bgSurface }}>{t.badge > 99 ? "99+" : t.badge}</span></span> : t.icon}
         <Text component="span" className="sui-cdock-label" style={{ fontWeight: on ? 600 : 500 }}>{t.label}</Text>
       </UnstyledButton>
     );

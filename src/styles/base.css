@@ -85,8 +85,10 @@ html[data-calm="1"] .mantine-Popover-dropdown, html[data-calm="1"] .mantine-Menu
 .sui-cdock-more .sui-cdock-item { min-height: 64px; }
 .sui-cdock-more .sui-cdock-label { white-space: normal; text-align: center; }
 .sui-cdock-more .sui-cdock-item[aria-current] { background: var(--mantine-color-default-hover); }
-.sui-cdock-item { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 27px; }
+.sui-cdock-item { position: relative; text-decoration: none; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 27px; }
 .sui-cdock-label { max-width: 100%; padding-inline: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(11px, .72rem, 14px); line-height: 1.15; letter-spacing: -.01em; }
+.sui-cdock-badged { position: relative; display: grid; }
+.sui-cdock-badge { position: absolute; top: -7px; left: 13px; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
 .sui-cdock-pill { position: absolute; inset-block: 0; left: 0; border-radius: 27px; transition: transform .32s var(--ease); }
 .sui-cdock-current { position: absolute; inset: 0 auto 0 0; width: calc(var(--d) - 2px); display: grid; place-items: center; border-radius: 32px; opacity: 0; pointer-events: none; transition: opacity .16s; }
 .sui-cdock[data-small] .sui-cdock-row { opacity: 0; pointer-events: none; }

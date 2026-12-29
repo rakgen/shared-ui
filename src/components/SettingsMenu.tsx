@@ -11,9 +11,10 @@ import { SCALE_LABELS, getScaleIndex, setScale } from "../scale";
 // The settings gear: a two-level menu (Theme / Comfort / Text size) with one-tap Bright / Dim presets on top.
 // Text size: see ../scale.ts (steps, default, storage, apply-before-mount).
 
-// `as="row"` draws the trigger as a full-width "Settings" row (the foot of the sidebar); the default is the 48px gear.
+// `as="row"` draws the trigger as a full-width "Settings" row (the foot of the sidebar), `as="menu"` the same row inside the icon menu
+// (opens upwards, because the row is as wide as the panel); the default is the 48px gear.
 // `extra` adds app-specific rows at the bottom of the menu.
-export function SettingsMenu({ as = "icon", extra }: { as?: "icon" | "row"; extra?: ReactNode } = {}) {
+export function SettingsMenu({ as = "icon", extra }: { as?: "icon" | "row" | "menu"; extra?: ReactNode } = {}) {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
   const dark = colorScheme === "dark";
 
@@ -32,10 +33,10 @@ export function SettingsMenu({ as = "icon", extra }: { as?: "icon" | "row"; extr
   );
 
   return (
-    <Popover position={as === "row" ? "right-end" : "bottom-end"} width={290} withinPortal shadow="0 4px 16px rgba(0,0,0,0.10)" middlewares={{ flip: false, shift: { padding: 12 } }}
+    <Popover position={as === "row" ? "right-end" : as === "menu" ? "top-start" : "bottom-end"} width={290} withinPortal shadow="0 4px 16px rgba(0,0,0,0.10)" middlewares={{ flip: false, shift: { padding: 12 } }}
       onChange={(o) => { if (!o) setView("menu"); }}>
       <Popover.Target>
-        {as === "row" ? (
+        {as !== "icon" ? (
           <UnstyledButton aria-label="Settings" style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", borderRadius: 8, fontSize: 14, fontWeight: 600 }}>
             <IconSettings size={18} />Settings
           </UnstyledButton>
