@@ -30,7 +30,7 @@ Add `node node_modules/shared-ui/scripts/check-contrast.mjs` to the app's build.
 - Changing a theme here changes both apps — bump and re-install deliberately.
 
 ## Host-app options
-- `configureThemes({ defaultId, defaultContrast })` — call once before first render; what a brand-new visitor sees (prime-tools: `heritage`, `standard`).
+- `configureThemes({ defaultId, defaultContrast, defaultLook })` — call once before first render; what a brand-new visitor sees (prime-tools: `heritage`, `standard`).
 - `<ThemeSync effects={false} />` — keep a theme's colours but drop aurora, glass and see-through surfaces (prime-tools).
 - `Heritage` is a *flat* theme: no effects, and the host app's own page/text colours are left alone at Standard contrast.
 - `<Dock items activeKey floating opaque />` — phone bottom bar; `opaque` (default) = solid surface, `opaque={false}` = frosted glass; `floating={false}` = flush to the bottom edge.

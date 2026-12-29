@@ -9,8 +9,8 @@ export type ThemeMode = "fixed" | "weekday";
 export type ThemePrefs = { mode: ThemeMode; id: string; week: string[]; comfort: Comfort; look: Look }; // week[0] = Monday … week[6] = Sunday
 const KEY = "themePrefs";
 // Host apps call configureThemes() once, before first render, to choose what a brand-new visitor sees.
-let defaults: { id?: string; contrast?: Comfort["contrast"] } = {};
-export function configureThemes(d: { defaultId?: string; defaultContrast?: Comfort["contrast"] }) { defaults = { id: d.defaultId, contrast: d.defaultContrast }; prefs = load(); }
+let defaults: { id?: string; contrast?: Comfort["contrast"]; look?: Look } = {};
+export function configureThemes(d: { defaultId?: string; defaultContrast?: Comfort["contrast"]; defaultLook?: Look }) { defaults = { id: d.defaultId, contrast: d.defaultContrast, look: d.defaultLook }; prefs = load(); }
 export const DEFAULT_WEEK = ["sapphire", "neon-pop", "matcha", "cobalt-citrus", "bubblegum", "midnight-gold", "paper-ink"];
 
 function defaultComfort(): Comfort {
@@ -23,9 +23,9 @@ function defaultComfort(): Comfort {
 function load(): ThemePrefs {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<ThemePrefs> | null;
-    if (p) return { mode: p.mode === "weekday" ? "weekday" : "fixed", id: themeById(p.id).id, week: DEFAULT_WEEK.map((d, i) => themeById(p.week?.[i] ?? d).id), comfort: { ...defaultComfort(), ...p.comfort }, look: LOOKS.some((l) => l.id === p.look) ? p.look! : "classic" };
+    if (p) return { mode: p.mode === "weekday" ? "weekday" : "fixed", id: themeById(p.id).id, week: DEFAULT_WEEK.map((d, i) => themeById(p.week?.[i] ?? d).id), comfort: { ...defaultComfort(), ...p.comfort }, look: LOOKS.some((l) => l.id === p.look) ? p.look! : defaults.look ?? "classic" };
   } catch { /* fall through */ }
-  return { mode: "fixed", id: themeById(defaults.id ?? THEMES[0].id).id, week: [...DEFAULT_WEEK], comfort: defaultComfort(), look: "classic" };
+  return { mode: "fixed", id: themeById(defaults.id ?? THEMES[0].id).id, week: [...DEFAULT_WEEK], comfort: defaultComfort(), look: defaults.look ?? "classic" };
 }
 
 let prefs: ThemePrefs = load();

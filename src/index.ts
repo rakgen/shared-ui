@@ -19,7 +19,7 @@ export { CollapsingDock, useScrollCollapse } from "./components/CollapsingDock";
 export { PageGrid, type PageGridGroup, type PageGridItem } from "./components/PageGrid";
 export { PagesMenu } from "./components/PagesMenu";
 export { useMainAction, useMainActionValue, type MainAction } from "./mainAction";
-export { setNavPreview, useNavPreviewSwitch } from "./navPreview";
+export { configureNavPreview, setNavPreview, useNavPreviewSwitch } from "./navPreview";
 export { DayStrip, type DayStripDay } from "./components/DayStrip";
 export { PullToRefresh } from "./components/PullToRefresh";
 export { TextInput, Textarea, Autocomplete } from "./components/ClearableInputs";
