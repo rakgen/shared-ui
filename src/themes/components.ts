@@ -9,7 +9,7 @@ const NAMED = new Set([undefined, "xs", "sm", "md", "lg", "xl"]);
 const corner = (r: unknown) => (NAMED.has(r as string | undefined) ? "var(--sui-card-radius)" : undefined);
 export const frameComponents = {
   Paper: Paper.extend({
-    vars: (_t, p) => ({ root: { "--paper-radius": corner(p.radius), "--paper-border-color": "var(--mantine-color-default-border)" } }),
+    vars: (_t, p) => ({ root: { "--paper-radius": corner(p.radius), "--paper-border-color": "var(--sui-card-border, var(--mantine-color-default-border))" } }),
     styles: { root: { backgroundColor: "var(--surface)" } },
   }),
   // Card renders a Paper, so it takes the corner and border above; only its surface is set here.

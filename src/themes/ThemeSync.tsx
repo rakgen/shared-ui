@@ -16,6 +16,7 @@ export function ThemeSync({ effects = true }: { effects?: boolean } = {}) {
     const hostText = !spec.flat || comfort.contrast !== "standard"; // flat themes at Standard contrast leave the host's own text colours alone
     document.documentElement.dataset.flat = spec.flat || !effects ? "1" : "0";
     document.documentElement.dataset.calm = spec.calm ? "1" : "0";
+    document.documentElement.dataset.look = spec.look ?? "classic";
     r.setProperty("--page-bg", dark ? spec.darkBg : spec.lightBg);
     const al = dark ? [0.34, 0.2, 0.1] : [0.32, 0.22, 0.14];
     r.setProperty("--aurora-a", rgba(spec.aurora[0], al[0]));
@@ -33,7 +34,7 @@ export function ThemeSync({ effects = true }: { effects?: boolean } = {}) {
     r.setProperty("--accent-text", t.accent); // the accent as TEXT on the page (lifted pale in dark mode); fixed shades like --mantine-primary-color-5 are 3:1 on a dark page
     r.setProperty("--error-ink", t.onErrorFill);
     r.setProperty("--mantine-color-error", t.error); // required-field asterisks and error text: the dark-mode default red is 3.4:1
-    r.setProperty("--glass", t.glass); r.setProperty("--glass-border", t.glassBorder); r.setProperty("--glass-glow", t.glow); r.setProperty("--surface", t.bgSurface);
+    r.setProperty("--glass", t.glass); r.setProperty("--glass-border", t.glassBorder); r.setProperty("--glass-glow", t.glow); r.setProperty("--surface", t.bgSurface); r.setProperty("--sui-well", t.bgSubtle); r.setProperty("--sui-hero", t.heroBg);
     // One card rule for both apps: corner and border come from the theme (frameComponents applies them to Mantine Paper/Card;
     // hand-drawn cards use the same vars or the cardRadius token). Inside a card, boxes use radius.control (8px).
     r.setProperty("--sui-card-radius", t.cardRadius); r.setProperty("--mantine-color-default-border", t.border);

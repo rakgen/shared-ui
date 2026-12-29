@@ -8,6 +8,7 @@ export { useTheme, panelStyle, hueColors, type ColorTokens, type Hue } from "./t
 export { Screen, SheetDrawer, useLayout, spring, press, stagger, type Layout } from "./components/adaptive";
 export { Hero, HeroLabel, HeroValue, HeroNote, HeroPill } from "./components/Hero";
 export { CountUp } from "./components/CountUp";
+export { LookPicker } from "./components/LookPicker";
 export { ThemePicker } from "./components/ThemePicker";
 export { ComfortPicker, ComfortPresets } from "./components/ComfortPicker";
 export { SettingsMenu } from "./components/SettingsMenu";

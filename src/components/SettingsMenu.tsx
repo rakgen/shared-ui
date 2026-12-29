@@ -3,9 +3,10 @@ import { IconChevronLeft, IconChevronRight, IconSettings } from "@tabler/icons-r
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { ComfortPicker, ComfortPresets } from "./ComfortPicker";
+import { LookPicker } from "./LookPicker";
 import { ThemePicker } from "./ThemePicker";
 import { useThemePrefs } from "../themes/themeStore";
-import { themeById } from "../themes/themes";
+import { LOOKS, themeById } from "../themes/themes";
 import { SCALE_LABELS, getScaleIndex, setScale } from "../scale";
 
 // The settings gear: a two-level menu (Theme / Comfort / Text size) with one-tap Bright / Dim presets on top.
@@ -21,11 +22,11 @@ export function SettingsMenu({ as = "icon", extra }: { as?: "icon" | "row" | "me
   const [idx, setIdx] = useState(getScaleIndex);
   const apply = (next: number) => { setIdx(next); setScale(next); };
 
-  const [view, setView] = useState<"menu" | "theme" | "comfort" | "text">("menu");
+  const [view, setView] = useState<"menu" | "look" | "theme" | "comfort" | "text">("menu");
   const prefs = useThemePrefs();
   const themeName = prefs.mode === "weekday" ? "Colour of the day" : themeById(prefs.id).name;
-  const TITLES = { theme: "Theme", comfort: "Comfort", text: "Text size" } as const;
-  const row = (key: "theme" | "comfort" | "text", label: string, value: string) => (
+  const TITLES = { look: "Look", theme: "Theme", comfort: "Comfort", text: "Text size" } as const;
+  const row = (key: "look" | "theme" | "comfort" | "text", label: string, value: string) => (
     <UnstyledButton key={key} onClick={() => setView(key)} style={{ minHeight: 52, padding: "0 4px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderRadius: 12 }}>
       <Text style={{ fontSize: 16, fontWeight: 600 }}>{label}</Text>
       <Group gap={6} wrap="nowrap"><Text style={{ fontSize: 14, opacity: 0.75 }}>{value}</Text><IconChevronRight size={16} /></Group>
@@ -52,6 +53,7 @@ export function SettingsMenu({ as = "icon", extra }: { as?: "icon" | "row" | "me
             <Switch checked={dark} onChange={toggleColorScheme} label={dark ? "Dark mode" : "Light mode"} size="md" style={{ minHeight: 48, display: "flex", alignItems: "center" }} />
             <ComfortPresets />
             <Divider my={6} />
+            {row("look", "Look", LOOKS.find((l) => l.id === prefs.look)!.name)}
             {row("theme", "Theme", themeName)}
             {row("comfort", "Comfort", `${prefs.comfort.contrast} contrast`)}
             {row("text", "Text size", SCALE_LABELS[idx])}
@@ -62,6 +64,7 @@ export function SettingsMenu({ as = "icon", extra }: { as?: "icon" | "row" | "me
             <UnstyledButton onClick={() => setView("menu")} aria-label="Back to settings" style={{ minHeight: 48, display: "flex", alignItems: "center", gap: 6, fontSize: 16, fontWeight: 700 }}>
               <IconChevronLeft size={18} />{TITLES[view]}
             </UnstyledButton>
+            {view === "look" && <LookPicker />}
             {view === "theme" && <ThemePicker />}
             {view === "comfort" && <ComfortPicker />}
             {view === "text" && (

@@ -10,14 +10,14 @@ import { pathToFileURL } from "node:url";
 
 const out = join(mkdtempSync(join(tmpdir(), "contrast-")), "themes.mjs");
 await build({ entryPoints: [new URL("../src/themes/themes.ts", import.meta.url).pathname], bundle: true, format: "esm", outfile: out, logLevel: "error" });
-const { THEMES, buildTokens, contrast, forWhiteText, CONTRAST_FLOOR } = await import(pathToFileURL(out).href);
+const { THEMES, LOOKS, applyLook, buildTokens, contrast, forWhiteText, CONTRAST_FLOOR } = await import(pathToFileURL(out).href);
 
 const toHex = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return c; const [r, g, b] = m[1].split(",").map(Number); return "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join(""); };
 const fails = []; let n = 0; const worst = new Map();
-for (const t of THEMES) for (const level of ["standard", "high", "max"]) for (const dark of [true, false]) {
+for (const t of THEMES.flatMap((s) => LOOKS.map((l) => (l.id === "classic" ? s : { ...applyLook(s, l.id), id: `${s.id}/${l.id}` })))) for (const level of ["standard", "high", "max"]) for (const dark of [true, false]) {
   const T = buildTokens(t, dark, { contrast: level, bold: false, solid: false });
   const floor = CONTRAST_FLOOR[level][dark ? "dark" : "light"];
-  for (const k of ["textPrimary", "textSecondary", "textTertiary", "accent", "error", "warning", "success", "info", "violet"]) for (const bg of [T.bgPage, T.bgSurface]) {
+  for (const k of ["textPrimary", "textSecondary", "textTertiary", "accent", "error", "warning", "success", "info", "violet"]) for (const bg of [T.bgPage, T.bgSurface, ...(t.look ? [T.bgSubtle, T.heroBg] : [])]) {
     n++; const c = contrast(toHex(T[k]), toHex(bg)); if (c + 0.05 < floor) fails.push(`${t.id} ${level} ${dark ? "dark" : "light"} ${k} on ${bg}: ${c.toFixed(2)} < ${floor}`);
   }
   // filled controls: text on a filled primary/danger button (ink vs fill, resting and hover), and white on every stop of the accent gradient and the active tab/dock pill
@@ -38,4 +38,4 @@ for (const t of THEMES) for (const level of ["standard", "high", "max"]) for (co
 }
 if (fails.length) { console.error("Readability floor broken:\n" + fails.join("\n")); process.exit(1); }
 if (process.env.VERBOSE) for (const [k, v] of worst) console.log(`  tightest ${k}: ${v.toFixed(3)}x its floor`);
-console.log(`contrast check: ${n} colour pairs across ${THEMES.length} themes meet their floor`);
+console.log(`contrast check: ${n} colour pairs across ${THEMES.length} themes in ${LOOKS.length} looks meet their floor`);

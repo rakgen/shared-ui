@@ -16,7 +16,7 @@ export function Hero({ tone = "violet", children }: { tone?: HeroTone; children:
   if (C.calm) {
     // calm: a plain card — the number is the hero, not the paint
     return (
-      <Box style={{ position: "relative", borderRadius: 24, padding: 22, background: C.heroGradient, color: C.heroText, border: `1px solid ${C.glassBorder}`, boxShadow: C.glow }}>
+      <Box style={{ position: "relative", borderRadius: 24, padding: 22, background: C.heroGradient, color: C.heroText, border: `1px solid ${C.glassBorder}`, boxShadow: C.heroShadow || C.glow }}>
         <Box style={{ position: "relative" }}>{children}</Box>
       </Box>
     );

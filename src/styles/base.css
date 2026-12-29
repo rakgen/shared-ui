@@ -110,3 +110,33 @@ html[data-calm="1"] .mantine-Popover-dropdown, html[data-calm="1"] .mantine-Menu
 @media (hover: hover) { .sui-pg-tile:hover { background: var(--mantine-color-default-hover); } }
 @media (min-width: 48em) { .sui-pg-groups { columns: 2; column-gap: 28px; } }
 @media (min-width: 72em) { .sui-pg-groups { columns: 3; } }
+
+/* ── LOOKS (Dec 2026): Soft, Flat, Mixed on top of any theme. Colours come from applyLook (themes.ts); this is the shape and the light. ── */
+html[data-look="soft"], html[data-look="mixed"] { --sui-hi: #fff; --sui-lo: #b4bdcc; --sui-ctl: #eef1f5; --sui-ctl-bd: #cdd4de; --sui-edge: #727d8e;
+  --sui-raise: -3px -3px 7px var(--sui-hi), 3px 4px 9px var(--sui-lo); --sui-raise-big: -8px -8px 20px var(--sui-hi), 9px 11px 24px var(--sui-lo);
+  --sui-sink: inset 3px 3px 7px var(--sui-lo), inset -3px -3px 7px var(--sui-hi); }
+html[data-look="flat"] { --sui-ctl: #fff; --sui-ctl-bd: #cfd2d9; --sui-edge: #7d8798; --sui-raise: none; --sui-raise-big: none; --sui-sink: none; }
+html[data-mantine-color-scheme="dark"]:is([data-look="soft"], [data-look="mixed"]) { --sui-hi: rgba(255,255,255,.06); --sui-lo: rgba(0,0,0,.5); --sui-ctl: #30353e; --sui-ctl-bd: #434a55; --sui-edge: #7b8595; }
+html[data-mantine-color-scheme="dark"][data-look="flat"] { --sui-ctl: #2a2f37; --sui-ctl-bd: #434a55; --sui-edge: #7b8595; }
+html[data-look="soft"] { --sui-card-border: rgba(255,255,255,.5); }
+html[data-look="soft"][data-mantine-color-scheme="dark"] { --sui-card-border: rgba(255,255,255,.05); }
+html[data-look="mixed"] { --sui-card-border: transparent; }
+/* cards: Soft raises the outer card only, never a card inside a card or one inside a dialog or menu */
+html[data-look="soft"] .mantine-AppShell-main .mantine-Paper-root:not(.mantine-Paper-root .mantine-Paper-root) { box-shadow: var(--sui-raise-big); }
+html[data-look]:not([data-look="classic"]) .mantine-Paper-root .mantine-Paper-root { --paper-border-color: var(--mantine-color-default-border); }
+html:is([data-look="soft"], [data-look="mixed"]) .sui-main.mantine-Paper-root { background: var(--sui-hero) !important; box-shadow: var(--sui-raise-big); }
+/* pop-ups float above the page in every look */
+html[data-look]:not([data-look="classic"]) :is(.mantine-Popover-dropdown, .mantine-Menu-dropdown, .mantine-Combobox-dropdown) { box-shadow: 0 10px 34px rgba(0,0,0,.24) !important; border-color: var(--sui-ctl-bd) !important; }
+/* things you press */
+html[data-look]:not([data-look="classic"]) :is(.mantine-Button-root, .mantine-ActionIcon-root)[data-variant="default"]:not(:disabled, [data-disabled]) { background: var(--sui-ctl); border-color: var(--sui-ctl-bd); box-shadow: var(--sui-raise); }
+html:is([data-look="soft"], [data-look="mixed"]) :is(.mantine-Button-root, .mantine-ActionIcon-root):is([data-variant="filled"], :not([data-variant])):not(:disabled, [data-disabled]) { box-shadow: var(--sui-raise); }
+html:is([data-look="soft"], [data-look="mixed"]) :is(.mantine-Button-root, .mantine-ActionIcon-root)[data-variant="default"]:active { box-shadow: var(--sui-sink); }
+html[data-look]:not([data-look="classic"]) .mantine-SegmentedControl-root { background: var(--sui-well); box-shadow: var(--sui-sink); }
+html[data-look]:not([data-look="classic"]) .mantine-SegmentedControl-indicator:not([style*="--sc-color"]) { box-shadow: 0 0 0 1px var(--sui-ctl-bd), 1px 2px 5px rgba(0,0,0,.18); }
+html[data-look]:not([data-look="classic"]) .mantine-SegmentedControl-root:not([style*="--sc-color"]) .mantine-SegmentedControl-indicator { background: var(--sui-ctl); }
+/* things you type in: sunken, with an edge you can see in sunlight */
+html:is([data-look="soft"], [data-look="mixed"]) .mantine-Input-wrapper[data-variant="default"] .mantine-Input-input:not(:disabled, [data-disabled]) { background: var(--sui-well); box-shadow: var(--sui-sink); }
+html[data-look="flat"] .mantine-Input-wrapper[data-variant="default"] .mantine-Input-input:not(:disabled, [data-disabled]) { background: var(--surface); }
+html[data-look]:not([data-look="classic"]) .mantine-Input-wrapper[data-variant="default"]:not([data-error]) .mantine-Input-input:not(:focus, :focus-within) { border-color: var(--sui-edge); }
+html[data-look]:not([data-look="classic"]) .mantine-AppShell-navbar { background: var(--page-bg) !important; }
+@media print { html[data-look]:not([data-look="classic"]) * { box-shadow: none !important; } }

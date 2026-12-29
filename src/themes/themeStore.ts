@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { DEFAULT_COMFORT, THEMES, themeById, type Comfort, type ThemeSpec } from "./themes";
+import { DEFAULT_COMFORT, LOOKS, THEMES, applyLook, themeById, type Comfort, type Look, type ThemeSpec } from "./themes";
 
 // Which theme is active — a tiny localStorage-backed store (no React context needed, so any hook can read it).
 //   fixed   : one theme until changed
 //   weekday : a different theme per day of the week (Mon…Sun), switching at midnight — "mood of the day"
 // Pure client state, no imports from the app: lifts straight into a shared library.
 export type ThemeMode = "fixed" | "weekday";
-export type ThemePrefs = { mode: ThemeMode; id: string; week: string[]; comfort: Comfort }; // week[0] = Monday … week[6] = Sunday
+export type ThemePrefs = { mode: ThemeMode; id: string; week: string[]; comfort: Comfort; look: Look }; // week[0] = Monday … week[6] = Sunday
 const KEY = "themePrefs";
 // Host apps call configureThemes() once, before first render, to choose what a brand-new visitor sees.
 let defaults: { id?: string; contrast?: Comfort["contrast"] } = {};
@@ -23,9 +23,9 @@ function defaultComfort(): Comfort {
 function load(): ThemePrefs {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<ThemePrefs> | null;
-    if (p) return { mode: p.mode === "weekday" ? "weekday" : "fixed", id: themeById(p.id).id, week: DEFAULT_WEEK.map((d, i) => themeById(p.week?.[i] ?? d).id), comfort: { ...defaultComfort(), ...p.comfort } };
+    if (p) return { mode: p.mode === "weekday" ? "weekday" : "fixed", id: themeById(p.id).id, week: DEFAULT_WEEK.map((d, i) => themeById(p.week?.[i] ?? d).id), comfort: { ...defaultComfort(), ...p.comfort }, look: LOOKS.some((l) => l.id === p.look) ? p.look! : "classic" };
   } catch { /* fall through */ }
-  return { mode: "fixed", id: themeById(defaults.id ?? THEMES[0].id).id, week: [...DEFAULT_WEEK], comfort: defaultComfort() };
+  return { mode: "fixed", id: themeById(defaults.id ?? THEMES[0].id).id, week: [...DEFAULT_WEEK], comfort: defaultComfort(), look: "classic" };
 }
 
 let prefs: ThemePrefs = load();
@@ -44,8 +44,8 @@ if (typeof window !== "undefined") {
 
 const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb); }; };
 
-/** the theme in effect right now */
-export function useActiveTheme(): ThemeSpec { return themeById(useSyncExternalStore(subscribe, () => activeIdOf(prefs))); }
+/** the theme in effect right now, with the chosen look applied */
+export function useActiveTheme(): ThemeSpec { return applyLook(themeById(useSyncExternalStore(subscribe, () => activeIdOf(prefs))), useSyncExternalStore(subscribe, () => prefs.look)); }
 /** current preferences (for the picker) */
 export function useThemePrefs(): ThemePrefs { return useSyncExternalStore(subscribe, () => prefs); }
 
@@ -55,5 +55,6 @@ export const themeActions = {
   setDay: (day: number, id: string) => update({ ...prefs, week: prefs.week.map((w, i) => (i === day ? id : w)) }),
   shuffleWeek: () => { const ids = THEMES.map((t) => t.id); update({ ...prefs, mode: "weekday", week: Array.from({ length: 7 }, (_, i) => ids[(i * 3 + Math.floor(Math.random() * ids.length)) % ids.length]) }); },
   setComfort: (c: Partial<Comfort>) => update({ ...prefs, comfort: { ...prefs.comfort, ...c } }),
+  setLook: (look: Look) => update({ ...prefs, look }),
   todayIndex: weekdayIndex,
 };

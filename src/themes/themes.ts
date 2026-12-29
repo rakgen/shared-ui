@@ -14,6 +14,8 @@ export type ThemeSpec = {
   display?: string;                                               // optional heading/number font stack (calm themes default to ui-rounded)
   radius?: number;                                                // optional card corner radius for calm themes (default 20)
   softShadow?: string;                                            // optional light-mode card shadow for calm themes (default: a soft two-layer shadow)
+  darkSurface?: string; well?: [string, string]; hero?: [string, string];   // set by applyLook: dark card colour, and the [light, dark] colour of sunken areas and of the main-number card
+  look?: Look;
   calm?: boolean;                                                 // true = calm chrome: no aurora, solid white/graphite cards, a plain (non-gradient) hero and tab pill — colour lives in the data (Copilot-Money style); the theme still sets page background and text
 };
 
@@ -81,6 +83,31 @@ export const THEMES: ThemeSpec[] = [
     heroes: { violet: ["#1F5A54", "#2E6B64", "#3D7A73"], cool: ["#1F4F6B", "#2E6B84", "#3D7A73"], hot: ["#8A5A12", "#A2620E", "#7A4A1A"], mint: ["#1F5A54", "#2E7A60", "#3D7A73"] },
     aurora: ["#3D7A73", "#3D7A73", "#3D7A73"] },
 ];
+// ── Look: how surfaces are drawn, on top of any theme (Dec 2026) ─────────────────────────────────────────────────────
+//   classic : the theme's own surfaces     soft : everything moulded from one material     flat : one page colour and thin lines
+//   mixed   : flat cards and lists; only the main number and the things you press are raised
+// A look swaps the theme's neutrals and keeps its accent, so all themes work with all looks and the contrast gate checks every pair.
+// The shadows themselves are in styles/base.css (html[data-look]).
+export type Look = "classic" | "soft" | "flat" | "mixed";
+export const LOOKS: { id: Look; name: string; blurb: string }[] = [
+  { id: "classic", name: "Classic", blurb: "The theme as it was" },
+  { id: "soft", name: "Soft", blurb: "Everything moulded from one material" },
+  { id: "flat", name: "Flat", blurb: "White page, thin lines, no shadows" },
+  { id: "mixed", name: "Mixed", blurb: "Flat pages; soft buttons and main number" },
+];
+const LOOK_NEUTRALS: Record<Exclude<Look, "classic">, Pick<ThemeSpec, "lightBg" | "darkBg" | "lightSurface" | "darkSurface" | "well" | "hero">> = {
+  soft:  { lightBg: "#E4E8EE", lightSurface: "#E4E8EE", darkBg: "#23272E", darkSurface: "#23272E", well: ["#DDE2EA", "#1D2026"], hero: ["#E4E8EE", "#23272E"] },
+  flat:  { lightBg: "#FFFFFF", lightSurface: "#FFFFFF", darkBg: "#101318", darkSurface: "#101318", well: ["#F1F2F5", "#1C2026"], hero: ["#FFFFFF", "#101318"] },
+  mixed: { lightBg: "#E9ECF1", lightSurface: "#FBFCFD", darkBg: "#14171C", darkSurface: "#1F2329", well: ["#E3E7ED", "#171A1F"], hero: ["#E9ECF1", "#22262D"] },
+};
+const looked = new Map<string, ThemeSpec>();   // one object per theme and look: hooks compare specs by identity
+export function applyLook(spec: ThemeSpec, look: Look): ThemeSpec {
+  if (look === "classic") return spec;
+  const key = `${spec.id}/${look}`;
+  if (!looked.has(key)) looked.set(key, { ...spec, ...LOOK_NEUTRALS[look], look, calm: true, flat: false, radius: 18, ink: ["#20242C", "#454D5A", "#535C6B"], display: spec.calm ? spec.display : "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif" });
+  return looked.get(key)!;
+}
+
 // ── Comfort (accessibility) ──────────────────────────────────────────────────────────────────────────────────────────
 // Needs: legible reading in every light (full sun to a dark room). So readable text is a hard floor,
 // not a nicety: every text-role colour in every theme is lifted until it clears these WCAG contrast ratios on its surfaces.
@@ -125,8 +152,9 @@ export function buildTokens(spec: ThemeSpec, dark: boolean, comfort: Comfort = D
   const min = dark ? F.dark : F.light;
   const p = spec.primary;
   const calm = !!spec.calm;
-  const surfaceFor = dark ? (calm ? mix(spec.darkBg, "#FFFFFF", 0.07) : mix(spec.darkBg, p, 0.1)) : spec.lightSurface ?? "#FFFFFF";
-  const bgs = [dark ? spec.darkBg : spec.lightBg, surfaceFor];
+  const surfaceFor = dark ? spec.darkSurface ?? (calm ? mix(spec.darkBg, "#FFFFFF", 0.07) : mix(spec.darkBg, p, 0.1)) : spec.lightSurface ?? "#FFFFFF";
+  const well = spec.well?.[dark ? 1 : 0], hero = spec.hero?.[dark ? 1 : 0], raised = spec.look === "soft" || spec.look === "mixed";
+  const bgs = [dark ? spec.darkBg : spec.lightBg, surfaceFor, ...(well ? [well] : []), ...(hero ? [hero] : [])];
   const L = (c: string) => legible(c, bgs, dark, min);                      // the comfort floor for this scheme
   const accent = L(dark ? mix(p, "#FFFFFF", 0.25) : spec.lightAccent ?? mix(p, "#000000", 0.12));
   const surface = surfaceFor;
@@ -146,7 +174,7 @@ export function buildTokens(spec: ThemeSpec, dark: boolean, comfort: Comfort = D
     accentHover:   dark ? mix(accent, "#FFFFFF", 0.2) : mix(accent, "#000000", 0.15),
     bgPage:        dark ? spec.darkBg : spec.lightBg,
     bgSurface:     surface,
-    bgSubtle:      calm ? (dark ? mix(spec.darkBg, "#FFFFFF", 0.12) : mix(spec.lightBg, "#000000", 0.045)) : dark ? mix(spec.darkBg, p, 0.17) : mix(spec.lightBg, p, 0.08),
+    bgSubtle:      well ?? (calm ? (dark ? mix(spec.darkBg, "#FFFFFF", 0.12) : mix(spec.lightBg, "#000000", 0.045)) : dark ? mix(spec.darkBg, p, 0.17) : mix(spec.lightBg, p, 0.08)),
     border:        dark ? `rgba(255,255,255,${Math.min(0.5, 0.1 * F.border)})` : calm ? `rgba(16,17,20,${Math.min(0.6, 0.09 * F.border)})` : rgba(mix(p, "#000000", 0.45), Math.min(0.6, 0.13 * F.border)),
     borderStrong:  dark ? `rgba(255,255,255,${Math.min(0.7, 0.22 * F.border)})` : rgba(mix(p, "#000000", 0.45), Math.min(0.75, 0.28 * F.border)),
     textPrimary:   dark ? (calm ? "#F5F5F7" : "#F7F6FF") : spec.ink?.[0] ?? "#15122E",
@@ -163,7 +191,9 @@ export function buildTokens(spec: ThemeSpec, dark: boolean, comfort: Comfort = D
     violet:        sec,
     violetBg:      rgba(sec, dark ? 0.14 : 0.1),
     calm: calm ? "1" : "",   // string on purpose: many pages type their tokens as Record<string,string>
-    heroBg:        calm ? surface : forWhiteText(spec.heroes.violet[0], F.white),
+    pressShadow:   raised ? "var(--sui-raise)" : "",   // for hand-drawn buttons: raised in Soft and Mixed
+    heroShadow:    raised ? "var(--sui-raise-big)" : "",   // only a raised look sets it; Hero falls back to glow
+    heroBg:        calm ? hero ?? surface : forWhiteText(spec.heroes.violet[0], F.white),
     heroText:      calm ? (dark ? "#F5F5F7" : spec.ink?.[0] ?? "#101114") : "#FFFFFF",
     heroSubtext:   calm ? L(dark ? "#C9C9D0" : spec.ink?.[1] ?? "#4B4F5A") : `rgba(255,255,255,${F.sub})`,
     heroChip:      calm ? (dark ? mix(spec.darkBg, "#FFFFFF", 0.14) : mix(spec.lightBg, "#000000", 0.05)) : "rgba(255,255,255,0.20)",   // pill/chip on a hero
@@ -172,8 +202,8 @@ export function buildTokens(spec: ThemeSpec, dark: boolean, comfort: Comfort = D
     heroFill:      calm ? accent : "#FFFFFF",
     glass:         calm ? surface : comfort.solid ? surface : dark ? rgba(surface, 0.62) : "rgba(255,255,255,0.72)",
     glassBorder:   calm ? (dark ? "rgba(255,255,255,0.07)" : "rgba(16,17,20,0.06)") : dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.9)",
-    glow:          calm ? (dark ? "0 0 0 1px rgba(255,255,255,0.04)" : spec.softShadow ?? "0 1px 2px rgba(16,24,40,0.05), 0 6px 20px rgba(16,24,40,0.05)") : dark ? `0 0 0 1px ${rgba(accent, 0.18)}, 0 10px 40px ${rgba(p, 0.22)}` : `0 1px 0 rgba(255,255,255,0.9) inset, 0 10px 34px ${rgba(p, 0.14)}`,
-    heroGradient:  calm ? surface : gradient(spec.heroes.violet.map((c) => forWhiteText(c, F.white))),
+    glow:          spec.look ? (spec.look === "soft" ? "var(--sui-raise-big)" : "none") : calm ? (dark ? "0 0 0 1px rgba(255,255,255,0.04)" : spec.softShadow ?? "0 1px 2px rgba(16,24,40,0.05), 0 6px 20px rgba(16,24,40,0.05)") : dark ? `0 0 0 1px ${rgba(accent, 0.18)}, 0 10px 40px ${rgba(p, 0.22)}` : `0 1px 0 rgba(255,255,255,0.9) inset, 0 10px 34px ${rgba(p, 0.14)}`,
+    heroGradient:  calm ? hero ?? surface : gradient(spec.heroes.violet.map((c) => forWhiteText(c, F.white))),
     accentGradient: calm ? accent : gradient([wt(p), wt(spec.secondary)]),
     accentGlow:    calm ? "rgba(0,0,0,0)" : rgba(p, 0.5),
     // the active tab/dock pill: gradient + white ink normally; a quiet tint with accent ink when calm

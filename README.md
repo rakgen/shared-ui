@@ -38,3 +38,4 @@ Add `node node_modules/shared-ui/scripts/check-contrast.mjs` to the app's build.
 - `<PagesMenu opened onClose groups favorites … />` — the icon menu: all pages as icons with search and stars (`PageGrid`), in a sheet on phones and a floating panel on wide screens.
 - `useMainAction(on, label, onClick)` in a page, `useMainActionValue()` in the bar — the round button beside the phone bar.
 - `<AppFrame onOpenMenu>` — while the sidebar is hidden, the header button opens the app's own floating menu instead.
+- **Look** (Settings > Look): Classic, Soft, Flat or Mixed, on top of any theme. `applyLook` swaps the neutrals and keeps the accent; shadows are in `styles/base.css` under `html[data-look]`. Put `className="sui-main"` on the Paper that holds a page's main number: Mixed raises it. An app with its own settings menu shows `<LookPicker />`.
