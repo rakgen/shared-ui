@@ -34,3 +34,6 @@ Add `node node_modules/shared-ui/scripts/check-contrast.mjs` to the app's build.
 - `<ThemeSync effects={false} />` — keep a theme's colours but drop aurora, glass and see-through surfaces (prime-tools).
 - `Heritage` is a *flat* theme: no effects, and the host app's own page/text colours are left alone at Standard contrast.
 - `<Dock items activeKey floating opaque />` — phone bottom bar; `opaque` (default) = solid surface, `opaque={false}` = frosted glass; `floating={false}` = flush to the bottom edge.
+- `<CollapsingDock items more activeKey current action />` — phone bar that shrinks to one button while scrolling down; `more` opens above it from a chevron; `action` is the page's main button at the right.
+- `<PageGrid groups favorites … />` — all pages as icons with search and stars; the app supplies the sheet or panel around it.
+- `<AppFrame onOpenMenu>` — while the sidebar is hidden, the header button opens the app's own floating menu instead.

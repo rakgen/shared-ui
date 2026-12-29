@@ -14,6 +14,8 @@ export { SettingsMenu } from "./components/SettingsMenu";
 export { AppFrame, SIDEBAR_WIDTH, HEADER_HEIGHT, CONTENT_MAX, type NavItem, type NavGroup, type NavEntry } from "./components/AppFrame";
 export { BrandIcon } from "./icons/BrandIcon";
 export { Dock, type DockItem } from "./components/Dock";
+export { CollapsingDock, useScrollCollapse } from "./components/CollapsingDock";
+export { PageGrid, type PageGridGroup, type PageGridItem } from "./components/PageGrid";
 export { PullToRefresh } from "./components/PullToRefresh";
 export { TextInput, Textarea, Autocomplete } from "./components/ClearableInputs";
 export { SCALES, SCALE_LABELS, configureScale, applyStoredScale, getScaleIndex, setScale } from "./scale";

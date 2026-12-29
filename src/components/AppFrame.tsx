@@ -1,5 +1,5 @@
 import { ActionIcon, AppShell, Box, Group, NavLink, ScrollArea, Text, Tooltip } from "@mantine/core";
-import { IconChevronsDown, IconChevronsUp, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconStar, IconStarFilled } from "@tabler/icons-react";
+import { IconChevronsDown, IconChevronsUp, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconLayoutGrid, IconStar, IconStarFilled } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useTheme } from "../themes/useTheme";
@@ -44,6 +44,8 @@ type Props = {
   /** the phone bottom bar and its height (the content keeps clear of it) */
   phoneNav?: ReactNode;
   phoneNavHeight?: number;
+  /** when set, the header button opens the app's own floating menu while the sidebar is hidden; call `pin` to keep the sidebar open */
+  onOpenMenu?: (pin: () => void) => void;
   /** fixed-position extras that belong to the frame (pull-to-refresh, fades) */
   overlay?: ReactNode;
   children: ReactNode;
@@ -54,13 +56,15 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 export function AppFrame({ nav, activeKey, linkProps, onSelect, brand, title, headerRight, settings, settingsInPhoneHeader = true,
-  favorites, defaultOpen = "current", groupsKey = "navGroupsOpen", phoneNav, phoneNavHeight = 86, overlay, children }: Props) {
+  favorites, defaultOpen = "current", groupsKey = "navGroupsOpen", phoneNav, phoneNavHeight = 86, onOpenMenu, overlay, children }: Props) {
   const C = useTheme();
   const phone = useLayout() === "phone";
 
   // Sidebar shown or hidden on desktop (one key in both apps).
   const [open, setOpenState] = useState(() => { try { return localStorage.getItem("navbarOpened") !== "false"; } catch { return true; } });
   const toggleSidebar = () => setOpenState((o) => { try { localStorage.setItem("navbarOpened", String(!o)); } catch { /* ignore */ } return !o; });
+
+  const floating = !open && !!onOpenMenu;
 
   // Which groups are open: remembered; going to a page always opens its group.
   const groups = nav.filter(isGroup);
@@ -131,8 +135,8 @@ export function AppFrame({ nav, activeKey, linkProps, onSelect, brand, title, he
       <AppShell.Header withBorder={false}>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap" gap={8}>
           <Group gap={8} wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-            <ActionIcon variant="subtle" onClick={toggleSidebar} visibleFrom="sm" aria-label={open ? "Hide sidebar" : "Show sidebar"} style={{ width: 48, height: 48, flexShrink: 0 }}>
-              {open ? <IconLayoutSidebarLeftCollapse size={18} /> : <IconLayoutSidebarLeftExpand size={18} />}
+            <ActionIcon variant="subtle" onClick={() => (floating ? onOpenMenu?.(toggleSidebar) : toggleSidebar())} visibleFrom="sm" aria-label={floating ? "Open menu" : open ? "Hide sidebar" : "Show sidebar"} style={{ width: 48, height: 48, flexShrink: 0 }}>
+              {floating ? <IconLayoutGrid size={20} /> : open ? <IconLayoutSidebarLeftCollapse size={18} /> : <IconLayoutSidebarLeftExpand size={18} />}
             </ActionIcon>
             {title}
           </Group>
