@@ -20,6 +20,7 @@ export { PageGrid, type PageGridGroup, type PageGridItem } from "./components/Pa
 export { PagesMenu } from "./components/PagesMenu";
 export { useMainAction, useMainActionValue, type MainAction } from "./mainAction";
 export { setNavPreview, useNavPreviewSwitch } from "./navPreview";
+export { DayStrip, type DayStripDay } from "./components/DayStrip";
 export { PullToRefresh } from "./components/PullToRefresh";
 export { TextInput, Textarea, Autocomplete } from "./components/ClearableInputs";
 export { SCALES, SCALE_LABELS, configureScale, applyStoredScale, getScaleIndex, setScale } from "./scale";

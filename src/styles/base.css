@@ -140,3 +140,14 @@ html[data-look="flat"] .mantine-Input-wrapper[data-variant="default"] .mantine-I
 html[data-look]:not([data-look="classic"]) .mantine-Input-wrapper[data-variant="default"]:not([data-error]) .mantine-Input-input:not(:focus, :focus-within) { border-color: var(--sui-edge); }
 html[data-look]:not([data-look="classic"]) .mantine-AppShell-navbar { background: var(--page-bg) !important; }
 @media print { html[data-look]:not([data-look="classic"]) * { box-shadow: none !important; } }
+
+/* DayStrip: days in a sunken row, the chosen one raised */
+.sui-days { position: relative; display: grid; padding: 6px; border: 1px solid; border-radius: 18px; box-shadow: var(--sui-sink, none); }
+.sui-days-tile { position: absolute; left: 6px; top: 6px; bottom: 6px; border-radius: 14px; box-shadow: 0 0 0 1px var(--sui-ctl-bd, rgba(128,128,150,.35)), 1px 3px 8px rgba(0,0,0,.18); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+.sui-day { position: relative; min-width: 0; min-height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; }
+.sui-day-name { font-size: clamp(11px, .75rem, 14px); }
+.sui-day-num { font-size: clamp(18px, 1.3rem, 26px); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sui-day[aria-pressed="true"] :is(.sui-day-num, .sui-day-name) { font-weight: 600; }
+.sui-day-dots { display: flex; gap: 3px; height: 6px; }
+.sui-day-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+@media (prefers-reduced-motion: reduce) { .sui-days-tile { transition: none; } }
