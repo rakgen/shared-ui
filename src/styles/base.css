@@ -151,3 +151,22 @@ html[data-look]:not([data-look="classic"]) .mantine-AppShell-navbar { background
 .sui-day-dots { display: flex; gap: 3px; height: 6px; }
 .sui-day-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 @media (prefers-reduced-motion: reduce) { .sui-days-tile { transition: none; } }
+
+/* The frame in Soft, Flat and Mixed: sidebar and top bar are floating panels, the page you are on is a raised tile, and the bar's buttons are raised */
+html[data-look]:not([data-look="classic"]) :is(.mantine-AppShell-navbar, .mantine-AppShell-header) { background: transparent !important; border: 0 !important; }
+html[data-look]:not([data-look="classic"]) .mantine-AppShell-navbar { padding: 12px 0 12px 12px; }
+html[data-look]:not([data-look="classic"]) .sui-side { border-radius: 22px; overflow: hidden; border: 1px solid var(--sui-card-border, var(--mantine-color-default-border)); background: var(--sui-hero); box-shadow: var(--sui-raise-big); }
+html[data-look="flat"] .sui-side { background: var(--sui-well); }
+html[data-look]:not([data-look="classic"]) .sui-side .mantine-NavLink-root { border-radius: 12px !important; border: 1px solid transparent; }
+html[data-look]:not([data-look="classic"]) .sui-side .mantine-NavLink-root[data-active] { background: var(--sui-ctl) !important; border-color: var(--sui-ctl-bd); box-shadow: var(--sui-raise); color: var(--accent-text) !important; font-weight: 600; }
+html[data-look]:not([data-look="classic"]) .sui-side .mantine-NavLink-root[data-active] .mantine-NavLink-section * { color: var(--accent-text) !important; }
+html[data-look]:not([data-look="classic"]) .mantine-AppShell-header .mantine-ActionIcon-root[data-variant="subtle"] { border-radius: 50% !important; background: var(--sui-ctl); border: 1px solid var(--sui-ctl-bd); box-shadow: var(--sui-raise); }
+@media (min-width: 48em) {
+  html[data-look]:not([data-look="classic"]) .mantine-AppShell-header { padding: 12px 16px; background: linear-gradient(var(--page-bg) 72%, transparent) !important; }
+  html[data-look]:not([data-look="classic"]) .sui-bar { border-radius: 20px; padding-inline: 6px 8px; border: 1px solid var(--sui-card-border, var(--mantine-color-default-border)); background: var(--sui-hero); box-shadow: var(--sui-raise-big); }
+  html[data-look="flat"] .sui-bar { background: var(--sui-well); }
+}
+@media (max-width: 47.99em) { html[data-look]:not([data-look="classic"]) .mantine-AppShell-header { background: color-mix(in srgb, var(--page-bg) 90%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
+html[data-look]:not([data-look="classic"]) .sui-bar > :first-child > :is(.mantine-Text-root, div > .mantine-Text-root:only-child) { font-size: 1.2rem; font-weight: 600 !important; letter-spacing: -.015em; }
+/* the floating sidebar has air around it, so it needs a little more width for the same labels */
+html[data-look]:not([data-look="classic"]) { --sui-nav-min: 264px; --sui-nav-max: 316px; }

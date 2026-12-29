@@ -2,6 +2,7 @@ import { ActionIcon, AppShell, Box, Group, NavLink, ScrollArea, Text, Tooltip } 
 import { IconChevronsDown, IconChevronsUp, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconLayoutGrid, IconStar, IconStarFilled } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { useActiveTheme } from "../themes/themeStore";
 import { useTheme } from "../themes/useTheme";
 import { useLayout } from "./adaptive/useLayout";
 
@@ -18,6 +19,7 @@ const isGroup = (e: NavEntry): e is NavGroup => Array.isArray((e as NavGroup).it
 // Grows with the text size, but never past 280px, so a tablet at a large text size keeps room for the page.
 export const SIDEBAR_WIDTH = "clamp(var(--sui-nav-min), 13.5rem, var(--sui-nav-max))";   // bounds are CSS variables: Mantine rewrites px written here into rem
 export const HEADER_HEIGHT = 54;
+const FLOATING_HEADER = 80;   // Soft, Flat, Mixed on wide screens: a 56px bar with 12px of air around it (base.css, .sui-bar)
 export const CONTENT_MAX = 1600;
 
 type Props = {
@@ -59,6 +61,7 @@ export function AppFrame({ nav, activeKey, linkProps, onSelect, brand, title, he
   favorites, defaultOpen = "current", groupsKey = "navGroupsOpen", phoneNav, phoneNavHeight = 86, onOpenMenu, overlay, children }: Props) {
   const C = useTheme();
   const phone = useLayout() === "phone";
+  const headerHeight = useActiveTheme().look && !phone ? FLOATING_HEADER : HEADER_HEIGHT;
 
   // Sidebar shown or hidden on desktop (one key in both apps).
   const [open, setOpenState] = useState(() => { try { return localStorage.getItem("navbarOpened") !== "false"; } catch { return true; } });
@@ -131,9 +134,9 @@ export function AppFrame({ nav, activeKey, linkProps, onSelect, brand, title, he
 
   const barSpace = `calc(${phoneNavHeight}px + env(safe-area-inset-bottom))`;
   return (
-    <AppShell layout="alt" header={{ height: HEADER_HEIGHT }} navbar={{ width: SIDEBAR_WIDTH, breakpoint: "sm", collapsed: { mobile: true, desktop: !open } }}>
+    <AppShell layout="alt" header={{ height: headerHeight }} navbar={{ width: SIDEBAR_WIDTH, breakpoint: "sm", collapsed: { mobile: true, desktop: !open } }}>
       <AppShell.Header withBorder={false}>
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap" gap={8}>
+        <Group className="sui-bar" h="100%" px="md" justify="space-between" wrap="nowrap" gap={8}>
           <Group gap={8} wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
             <ActionIcon variant="subtle" onClick={() => (floating ? onOpenMenu?.(toggleSidebar) : toggleSidebar())} visibleFrom="sm" aria-label={floating ? "Open menu" : open ? "Hide sidebar" : "Show sidebar"} style={{ width: 48, height: 48, flexShrink: 0 }}>
               {floating ? <IconLayoutGrid size={20} /> : open ? <IconLayoutSidebarLeftCollapse size={18} /> : <IconLayoutSidebarLeftExpand size={18} />}
@@ -147,6 +150,7 @@ export function AppFrame({ nav, activeKey, linkProps, onSelect, brand, title, he
         </Group>
       </AppShell.Header>
       <AppShell.Navbar>
+        <Box className="sui-side" style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
         <AppShell.Section>
           <Group h={HEADER_HEIGHT} pl="md" pr={6} align="center" justify="space-between" wrap="nowrap" gap={8} style={{ borderBottom: `1px solid ${C.border}` }}>
             <Box style={{ minWidth: 0, display: "flex", alignItems: "center" }}>{brand}</Box>{expandAll}
@@ -154,6 +158,7 @@ export function AppFrame({ nav, activeKey, linkProps, onSelect, brand, title, he
         </AppShell.Section>
         <AppShell.Section grow component={ScrollArea} scrollbarSize={6}>{sidebar}</AppShell.Section>
         {settings && <AppShell.Section style={{ borderTop: `1px solid ${C.border}` }} p={4}>{settings("sidebar")}</AppShell.Section>}
+        </Box>
       </AppShell.Navbar>
       <AppShell.Main>
         {/* --tabbar-h lets pages keep their own sticky bottom bars clear of the phone bar */}
