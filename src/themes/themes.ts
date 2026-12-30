@@ -14,7 +14,7 @@ export type ThemeSpec = {
   display?: string;                                               // optional heading/number font stack (calm themes default to ui-rounded)
   radius?: number;                                                // optional card corner radius for calm themes (default 20)
   softShadow?: string;                                            // optional light-mode card shadow for calm themes (default: a soft two-layer shadow)
-  darkSurface?: string; well?: [string, string]; hero?: [string, string];   // set by applyLook: dark card colour, and the [light, dark] colour of sunken areas and of the main-number card
+  darkSurface?: string; well?: [string, string]; hero?: [string, string]; ctl?: [string, string];   // set by applyLook: dark card colour, and the [light, dark] colour of sunken areas, of the main-number card and of raised controls
   look?: Look;
   calm?: boolean;                                                 // true = calm chrome: no aurora, solid white/graphite cards, a plain (non-gradient) hero and tab pill — colour lives in the data (Copilot-Money style); the theme still sets page background and text
 };
@@ -92,7 +92,7 @@ export const THEMES: ThemeSpec[] = [
 //   classic : the theme's own surfaces     soft : everything moulded from one material     flat : one page colour and thin lines
 //   mixed   : flat cards and lists; only the main number and the things you press are raised
 // A look swaps the theme's neutrals and keeps its accent, so all themes work with all looks and the contrast gate checks every pair.
-// The shadows themselves are in styles/base.css (html[data-look]).
+// The shadows themselves are in styles/base.css (html[data-look]). The dark pages are not near-black: a shadow cannot show on one (Dec 30 2026).
 export type Look = "classic" | "soft" | "flat" | "mixed";
 export const LOOKS: { id: Look; name: string; blurb: string }[] = [
   { id: "classic", name: "Classic", blurb: "The theme as it was" },
@@ -100,10 +100,10 @@ export const LOOKS: { id: Look; name: string; blurb: string }[] = [
   { id: "flat", name: "Flat", blurb: "White page, thin lines, no shadows" },
   { id: "mixed", name: "Mixed", blurb: "Flat pages; soft buttons and main number" },
 ];
-const LOOK_NEUTRALS: Record<Exclude<Look, "classic">, Pick<ThemeSpec, "lightBg" | "darkBg" | "lightSurface" | "darkSurface" | "well" | "hero">> = {
-  soft:  { lightBg: "#E4E8EE", lightSurface: "#E4E8EE", darkBg: "#23272E", darkSurface: "#23272E", well: ["#DDE2EA", "#1D2026"], hero: ["#E4E8EE", "#23272E"] },
-  flat:  { lightBg: "#FFFFFF", lightSurface: "#FFFFFF", darkBg: "#101318", darkSurface: "#101318", well: ["#F1F2F5", "#1C2026"], hero: ["#FFFFFF", "#101318"] },
-  mixed: { lightBg: "#E9ECF1", lightSurface: "#FBFCFD", darkBg: "#14171C", darkSurface: "#1F2329", well: ["#E3E7ED", "#171A1F"], hero: ["#E9ECF1", "#22262D"] },
+const LOOK_NEUTRALS: Record<Exclude<Look, "classic">, Pick<ThemeSpec, "lightBg" | "darkBg" | "lightSurface" | "darkSurface" | "well" | "hero" | "ctl">> = {
+  soft:  { lightBg: "#E4E8EE", lightSurface: "#E4E8EE", darkBg: "#252A31", darkSurface: "#252A31", well: ["#DDE2EA", "#181B21"], hero: ["#E4E8EE", "#252A31"], ctl: ["#EEF1F5", "#343B45"] },
+  flat:  { lightBg: "#FFFFFF", lightSurface: "#FFFFFF", darkBg: "#101318", darkSurface: "#101318", well: ["#F1F2F5", "#1C2026"], hero: ["#FFFFFF", "#101318"], ctl: ["#FFFFFF", "#2A2F37"] },
+  mixed: { lightBg: "#E9ECF1", lightSurface: "#FBFCFD", darkBg: "#1B1F25", darkSurface: "#282D35", well: ["#E3E7ED", "#12151A"], hero: ["#E9ECF1", "#2B313A"], ctl: ["#EEF1F5", "#343B45"] },
 };
 const looked = new Map<string, ThemeSpec>();   // one object per theme and look: hooks compare specs by identity
 export function applyLook(spec: ThemeSpec, look: Look): ThemeSpec {
@@ -158,8 +158,8 @@ export function buildTokens(spec: ThemeSpec, dark: boolean, comfort: Comfort = D
   const p = spec.primary;
   const calm = !!spec.calm;
   const surfaceFor = dark ? spec.darkSurface ?? (calm ? mix(spec.darkBg, "#FFFFFF", 0.07) : mix(spec.darkBg, p, 0.1)) : spec.lightSurface ?? "#FFFFFF";
-  const well = spec.well?.[dark ? 1 : 0], hero = spec.hero?.[dark ? 1 : 0], raised = spec.look === "soft" || spec.look === "mixed";
-  const bgs = [dark ? spec.darkBg : spec.lightBg, surfaceFor, ...(well ? [well] : []), ...(hero ? [hero] : [])];
+  const well = spec.well?.[dark ? 1 : 0], hero = spec.hero?.[dark ? 1 : 0], ctl = dark && comfort.contrast === "max" ? hero : spec.ctl?.[dark ? 1 : 0], raised = spec.look === "soft" || spec.look === "mixed";
+  const bgs = [dark ? spec.darkBg : spec.lightBg, surfaceFor, ...(well ? [well] : []), ...(hero ? [hero] : [])];   // not ctl: lifting every colour for it washed the reds out to white; the gate checks it on its own
   const L = (c: string) => legible(c, bgs, dark, min);                      // the comfort floor for this scheme
   const accent = L(dark ? mix(p, "#FFFFFF", 0.25) : spec.lightAccent ?? mix(p, "#000000", 0.12));
   const surface = surfaceFor;
@@ -198,6 +198,7 @@ export function buildTokens(spec: ThemeSpec, dark: boolean, comfort: Comfort = D
     calm: calm ? "1" : "",   // string on purpose: many pages type their tokens as Record<string,string>
     pressShadow:   raised ? "var(--sui-raise)" : "",   // for hand-drawn buttons: raised in Soft and Mixed
     heroShadow:    raised ? "var(--sui-raise-big)" : "",   // only a raised look sets it; Hero falls back to glow
+    ctlBg:         ctl ?? "",   // raised controls; "" in Classic
     heroBg:        calm ? hero ?? surface : forWhiteText(spec.heroes.violet[0], F.white),
     heroText:      calm ? (dark ? "#F5F5F7" : spec.ink?.[0] ?? "#101114") : "#FFFFFF",
     heroSubtext:   calm ? L(dark ? "#C9C9D0" : spec.ink?.[1] ?? "#4B4F5A") : `rgba(255,255,255,${F.sub})`,

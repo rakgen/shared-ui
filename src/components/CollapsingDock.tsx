@@ -49,7 +49,7 @@ export function CollapsingDock({ items, more = [], activeKey, resetKey = activeK
   }, [moreOpen]);
   const at = items.findIndex((i) => i.key === activeKey);
   const open = () => { setSmall(false); requestAnimationFrame(() => bar.current?.querySelector<HTMLElement>("[aria-current], button, a")?.focus({ preventScroll: true })); };
-  const glass = { background: `color-mix(in srgb, ${C.bgSurface} 88%, transparent)`, borderColor: C.border };
+  const glass = { background: `color-mix(in srgb, var(--sui-bar, ${C.bgSurface}) 97%, transparent)`, borderColor: C.border };
   const button = (t: DockItem) => {
     const on = t.key === activeKey;
     return (

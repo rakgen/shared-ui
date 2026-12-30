@@ -20,6 +20,10 @@ for (const t of THEMES.flatMap((s) => LOOKS.map((l) => (l.id === "classic" ? s :
   for (const k of ["textPrimary", "textSecondary", "textTertiary", "accent", "error", "warning", "success", "info", "violet"]) for (const bg of [T.bgPage, T.bgSurface, ...(t.look ? [T.bgSubtle, T.heroBg] : [])]) {
     n++; const c = contrast(toHex(T[k]), toHex(bg)); if (c + 0.05 < floor) fails.push(`${t.id} ${level} ${dark ? "dark" : "light"} ${k} on ${bg}: ${c.toFixed(2)} < ${floor}`);
   }
+  // raised controls sit one step lighter than the cards: labels and accent text on them keep WCAG AA at Standard, AAA at High, the full floor at Max
+  if (t.look) for (const k of ["textPrimary", "textSecondary", "accent", "error"]) {
+    n++; const need = Math.min(floor, { standard: 4.5, high: 7, max: floor }[level]), c = contrast(toHex(T[k]), toHex(T.ctlBg)); worst.set("raised control", Math.min(worst.get("raised control") ?? 99, c / need)); if (c + 0.05 < need) fails.push(`${t.id} ${level} ${dark ? "dark" : "light"} ${k} on raised control ${T.ctlBg}: ${c.toFixed(2)} < ${need}`);
+  }
   // filled controls: text on a filled primary/danger button (ink vs fill, resting and hover), and white on every stop of the accent gradient and the active tab/dock pill
   const fillFloor = floor;
   for (const [what, ink, bgk] of [["button", "onFill", "fill"], ["button hover", "onFill", "fillHover"], ["danger button", "onErrorFill", "errorFill"], ["danger button hover", "onErrorFill", "errorFillHover"]]) {

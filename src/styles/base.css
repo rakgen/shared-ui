@@ -111,16 +111,22 @@ html[data-calm="1"] .mantine-Popover-dropdown, html[data-calm="1"] .mantine-Menu
 @media (min-width: 48em) { .sui-pg-groups { columns: 2; column-gap: 28px; } }
 @media (min-width: 72em) { .sui-pg-groups { columns: 3; } }
 
-/* ── LOOKS (Dec 2026): Soft, Flat, Mixed on top of any theme. Colours come from applyLook (themes.ts); this is the shape and the light. ── */
-html[data-look="soft"], html[data-look="mixed"] { --sui-hi: #fff; --sui-lo: #b4bdcc; --sui-ctl: #eef1f5; --sui-ctl-bd: #cdd4de; --sui-edge: #727d8e;
+/* ── LOOKS (Dec 2026): Soft, Flat, Mixed on top of any theme. Colours come from applyLook (themes.ts), --sui-ctl included, so the contrast check covers them; this is the shape and the light. ── */
+html[data-look="soft"], html[data-look="mixed"] { --sui-hi: #fff; --sui-lo: #b4bdcc; --sui-ctl-bd: #cdd4de; --sui-edge: #727d8e;
   --sui-raise: -3px -3px 7px var(--sui-hi), 3px 4px 9px var(--sui-lo); --sui-raise-big: -8px -8px 20px var(--sui-hi), 9px 11px 24px var(--sui-lo);
   --sui-sink: inset 3px 3px 7px var(--sui-lo), inset -3px -3px 7px var(--sui-hi); }
-html[data-look="flat"] { --sui-ctl: #fff; --sui-ctl-bd: #cfd2d9; --sui-edge: #7d8798; --sui-raise: none; --sui-raise-big: none; --sui-sink: none; }
-html[data-mantine-color-scheme="dark"]:is([data-look="soft"], [data-look="mixed"]) { --sui-hi: rgba(255,255,255,.06); --sui-lo: rgba(0,0,0,.5); --sui-ctl: #30353e; --sui-ctl-bd: #434a55; --sui-edge: #7b8595; }
-html[data-mantine-color-scheme="dark"][data-look="flat"] { --sui-ctl: #2a2f37; --sui-ctl-bd: #434a55; --sui-edge: #7b8595; }
+html[data-look="flat"] { --sui-ctl-bd: #cfd2d9; --sui-edge: #7d8798; --sui-raise: none; --sui-raise-big: none; --sui-sink: none; }
+/* Dark: a dark shadow alone is lost on a dark page. Raised things are lighter than what is behind them and catch light along the top edge; sunken ones are darker. */
+html[data-mantine-color-scheme="dark"]:is([data-look="soft"], [data-look="mixed"]) { --sui-ctl-bd: #4e5765; --sui-edge: #7b8595; --sui-bar: var(--sui-hero);
+  --sui-raise: inset 0 1px 0 rgba(255,255,255,.16), 0 1px 2px rgba(0,0,0,.45), 0 5px 12px rgba(0,0,0,.42);
+  --sui-raise-big: inset 0 1px 0 rgba(255,255,255,.13), -6px -6px 18px rgba(255,255,255,.035), 8px 12px 28px rgba(0,0,0,.5);
+  --sui-sink: inset 0 2px 6px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.08); }
+html[data-mantine-color-scheme="dark"][data-look="flat"] { --sui-ctl-bd: #434a55; --sui-edge: #7b8595; }
 html[data-look="soft"] { --sui-card-border: rgba(255,255,255,.5); }
-html[data-look="soft"][data-mantine-color-scheme="dark"] { --sui-card-border: rgba(255,255,255,.05); }
 html[data-look="mixed"] { --sui-card-border: transparent; }
+html[data-mantine-color-scheme="dark"]:is([data-look="soft"], [data-look="mixed"]) { --sui-card-border: rgba(255,255,255,.07); }
+html[data-look="mixed"][data-mantine-color-scheme="dark"] .mantine-AppShell-main .mantine-Paper-root:not(.sui-main, .mantine-Paper-root .mantine-Paper-root) { box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 6px 18px rgba(0,0,0,.32); }
+html[data-mantine-color-scheme="dark"]:is([data-look="soft"], [data-look="mixed"]) .sui-cdock-glass { border-color: rgba(255,255,255,.13) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 10px 26px rgba(0,0,0,.55); }
 /* cards: Soft raises the outer card only, never a card inside a card or one inside a dialog or menu */
 html[data-look="soft"] .mantine-AppShell-main .mantine-Paper-root:not(.mantine-Paper-root .mantine-Paper-root) { box-shadow: var(--sui-raise-big); }
 html[data-look]:not([data-look="classic"]) .mantine-Paper-root .mantine-Paper-root { --paper-border-color: var(--mantine-color-default-border); }
@@ -134,6 +140,12 @@ html:is([data-look="soft"], [data-look="mixed"]) :is(.mantine-Button-root, .mant
 html[data-look]:not([data-look="classic"]) .mantine-SegmentedControl-root { background: var(--sui-well); box-shadow: var(--sui-sink); }
 html[data-look]:not([data-look="classic"]) .mantine-SegmentedControl-indicator:not([style*="--sc-color"]) { box-shadow: 0 0 0 1px var(--sui-ctl-bd), 1px 2px 5px rgba(0,0,0,.18); }
 html[data-look]:not([data-look="classic"]) .mantine-SegmentedControl-root:not([style*="--sc-color"]) .mantine-SegmentedControl-indicator { background: var(--sui-ctl); }
+html[data-mantine-color-scheme="dark"]:is([data-look="soft"], [data-look="mixed"]) .mantine-Skeleton-root::after { background: color-mix(in srgb, var(--sui-ctl), #fff 8%); } /* Mantine's own dark grey is brown beside these */
+/* .sui-press: a pill or tile the app draws itself (a filter, a stage). Raised, and pushed in while it is chosen. Classic and Flat keep the app's own outline. */
+html .sui-press { border-color: var(--mantine-color-default-border); }
+html .sui-press[aria-pressed="true"] { background: var(--mantine-color-default-hover); }
+html:is([data-look="soft"], [data-look="mixed"]) .sui-press { background: var(--sui-ctl); border-color: var(--sui-ctl-bd); box-shadow: var(--sui-raise); }
+html:is([data-look="soft"], [data-look="mixed"]) .sui-press:is([aria-pressed="true"], :active) { background: var(--sui-well); box-shadow: var(--sui-sink); }
 /* things you type in: sunken, with an edge you can see in sunlight */
 html:is([data-look="soft"], [data-look="mixed"]) .mantine-Input-wrapper[data-variant="default"] .mantine-Input-input:not(:disabled, [data-disabled]) { background: var(--sui-well); box-shadow: var(--sui-sink); }
 html[data-look="flat"] .mantine-Input-wrapper[data-variant="default"] .mantine-Input-input:not(:disabled, [data-disabled]) { background: var(--surface); }
@@ -166,6 +178,8 @@ html[data-look]:not([data-look="classic"]) .mantine-AppShell-header .mantine-Act
   html[data-look]:not([data-look="classic"]) .sui-bar { border-radius: 20px; padding-inline: 6px 8px; border: 1px solid var(--sui-card-border, var(--mantine-color-default-border)); background: var(--sui-hero); box-shadow: var(--sui-raise-big); }
   html[data-look="flat"] .sui-bar { background: var(--sui-well); }
 }
+/* phones: the sidebar waits outside the screen, and its shadow fell on the left edge of the page */
+@media (max-width: 47.99em) { html[data-look]:not([data-look="classic"]) .sui-side { box-shadow: none; } }
 @media (max-width: 47.99em) { html[data-look]:not([data-look="classic"]) .mantine-AppShell-header { background: color-mix(in srgb, var(--page-bg) 90%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
 html[data-look]:not([data-look="classic"]) .sui-bar > :first-child > :is(.mantine-Text-root, div > .mantine-Text-root:only-child) { font-size: 1.2rem; font-weight: 600 !important; letter-spacing: -.015em; }
 /* the floating sidebar has air around it, so it needs a little more width for the same labels */

@@ -35,6 +35,7 @@ export function ThemeSync({ effects = true }: { effects?: boolean } = {}) {
     r.setProperty("--error-ink", t.onErrorFill);
     r.setProperty("--mantine-color-error", t.error); // required-field asterisks and error text: the dark-mode default red is 3.4:1
     r.setProperty("--glass", t.glass); r.setProperty("--glass-border", t.glassBorder); r.setProperty("--glass-glow", t.glow); r.setProperty("--surface", t.bgSurface); r.setProperty("--sui-well", t.bgSubtle); r.setProperty("--sui-hero", t.heroBg);
+    if (t.ctlBg) r.setProperty("--sui-ctl", t.ctlBg); else r.removeProperty("--sui-ctl");
     // One card rule for both apps: corner and border come from the theme (frameComponents applies them to Mantine Paper/Card;
     // hand-drawn cards use the same vars or the cardRadius token). Inside a card, boxes use radius.control (8px).
     r.setProperty("--sui-card-radius", t.cardRadius); r.setProperty("--mantine-color-default-border", t.border);
