@@ -21,6 +21,23 @@ function useKeyboardInset(active: boolean) {
   return kb;
 }
 
+// A trackpad pinch zooms the page while fixed elements stay on the full page, so a right-hand panel ends up partly outside the
+// window, and resizing the window does not undo a pinch. While zoomed, keep the panel inside the part that is visible.
+function useVisibleArea(active: boolean) {
+  const [area, setArea] = useState<{ top: number; right: number; width: number; height: number } | null>(null);
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!active || !vv) return;
+    const update = () => setArea(vv.scale <= 1.005 ? null : {
+      top: vv.offsetTop, right: Math.max(0, document.documentElement.clientWidth - vv.offsetLeft - vv.width), width: vv.width, height: vv.height,
+    });
+    update();
+    vv.addEventListener("resize", update); vv.addEventListener("scroll", update);
+    return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); setArea(null); };
+  }, [active]);
+  return area;
+}
+
 // One sheet for every size, with real gesture physics (vaul): on a phone a bottom sheet you can drag down to dismiss, on
 // iPad/Mac a right-hand panel. Same API the pages already use (opened / onClose / title / zIndex / children) so swapping the
 // implementation touched no page. The old Mantine `position`, `size` and `styles` props are accepted and ignored.
@@ -30,6 +47,7 @@ export function SheetDrawer({ opened, onClose, title, zIndex: z, children }: Dra
   const layout = useLayout();
   const phone = layout === "phone";
   const kb = useKeyboardInset(!!opened && phone);
+  const area = useVisibleArea(!!opened && !phone);
   const body = useRef<HTMLDivElement>(null);
   const keyboardUp = kb.inset > 80;
   // after the keyboard has finished opening, bring the focused field to the middle of what is still visible
@@ -49,7 +67,7 @@ export function SheetDrawer({ opened, onClose, title, zIndex: z, children }: Dra
           aria-describedby={undefined}
           style={phone
             ? { position: "fixed", left: 0, right: 0, bottom: keyboardUp ? kb.inset : 0, zIndex: zIndex + 1, display: "flex", flexDirection: "column", maxHeight: keyboardUp ? `${kb.height - 8}px` : "92dvh", background: C.bgSurface, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: "0 -10px 44px rgba(0,0,0,0.20)", outline: "none", marginInline: "auto" }
-            : { position: "fixed", top: 0, right: 0, bottom: 0, zIndex: zIndex + 1, width: 440, maxWidth: "92vw", display: "flex", flexDirection: "column", background: C.bgSurface, borderTopLeftRadius: 24, borderBottomLeftRadius: 24, boxShadow: "-10px 0 44px rgba(0,0,0,0.20)", outline: "none" }}
+            : { position: "fixed", ...(area ? { top: area.top, right: area.right, height: area.height, maxWidth: area.width * 0.92 } : { top: 0, right: 0, bottom: 0, maxWidth: "92vw" }), zIndex: zIndex + 1, width: 440, display: "flex", flexDirection: "column", background: C.bgSurface, borderTopLeftRadius: 24, borderBottomLeftRadius: 24, boxShadow: "-10px 0 44px rgba(0,0,0,0.20)", outline: "none" }}
         >
           {phone && <Drawer.Handle style={{ margin: "10px auto 2px", width: 40, height: 5, borderRadius: 100, background: C.borderStrong, flex: "0 0 auto" }} />}
           <div style={{ display: "flex", alignItems: "center", gap: 8, padding: phone ? "6px 20px 8px" : "20px 20px 8px", flex: "0 0 auto" }}>
